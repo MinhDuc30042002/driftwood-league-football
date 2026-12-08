@@ -89,6 +89,34 @@ export function drawFlags(ctx, cam, colour, t) {
 
 // Rain streaks across the whole broadcast.
 export function drawWeather(ctx, cam, ground, t) {
+  if (ground.snow) {
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    for (let i = 0; i < 140; i++) {
+      const x = (i * 131.7 + Math.sin(t * 0.8 + i) * 30 + t * 40) % (cam.w + 40) - 20;
+      const y = (i * 71.3 + t * 70 * (0.6 + (i % 5) * 0.12)) % (cam.h + 20) - 10;
+      ctx.beginPath();
+      ctx.arc(x, y, 1.6 + (i % 3), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    return;
+  }
+  if (ground.fog) {
+    const g = ctx.createLinearGradient(0, 120, 0, cam.h);
+    g.addColorStop(0, 'rgba(220,226,232,0.55)');
+    g.addColorStop(0.45, 'rgba(220,226,232,0.22)');
+    g.addColorStop(1, 'rgba(220,226,232,0.04)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, cam.w, cam.h);
+    return;
+  }
+  if (ground.dusk) {
+    const g = ctx.createLinearGradient(0, 0, cam.w, 0);
+    g.addColorStop(0, 'rgba(255,150,70,0.16)');
+    g.addColorStop(1, 'rgba(90,40,120,0.12)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, cam.w, cam.h);
+    return;
+  }
   if (!ground.rain) return;
   ctx.strokeStyle = 'rgba(210,225,240,0.32)';
   ctx.lineWidth = 1.2;

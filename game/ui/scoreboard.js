@@ -84,7 +84,7 @@ export function drawGoalBanner(ctx, game, g) {
 }
 
 // The league ticker along the foot of the broadcast: what this game holds, in one line.
-export const LEAGUE_COUNTS = '6 CLUBS · 12 KITS · 3 GROUNDS · 3 WEATHERS · 11 v 11 · 3 PASS TYPES · 3 PRESS SETTINGS · STAMINA FOR ALL 22 · FULL-TIME STATS';
+export const LEAGUE_COUNTS = '12 CLUBS · 24 KITS · 6 GROUNDS · 6 WEATHERS · 3 FORMATIONS · 3 PASS TYPES · 3 PRESS SETTINGS · STAMINA FOR ALL 22';
 
 export function drawTicker(ctx, game) {
   const y = 764;
@@ -95,5 +95,5 @@ export function drawTicker(ctx, game) {
   ctx.fillStyle = '#ffd34a';
   ctx.fillRect(0, y + 3, 238, 33);
   text(ctx, 'DRIFTWOOD LEAGUE', 119, y + 20, 19, '#0b1430', 'center', 900);
-  text(ctx, LEAGUE_COUNTS, 254, y + 20, 18, '#ffffff', 'left', 800);
+  text(ctx, LEAGUE_COUNTS, 254, y + 20, 16, '#ffffff', 'left', 800);
 }

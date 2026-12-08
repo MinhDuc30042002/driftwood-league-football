@@ -12,7 +12,7 @@ import { makeSquad } from '../team/teamShape.js';
 export const STEP = 1 / 60;
 export const live = { game: null };
 export const sound = makeStadiumSound();
-export const sel = { home: 0, away: 1, ground: 0, length: 1, press: 1, row: 0 };
+export const sel = { home: 0, away: 1, ground: 0, length: 1, press: 1, formation: 0, row: 0 };
 
 function mulberry32(a) {
   return () => {
@@ -61,7 +61,8 @@ function newMatch(s, seed = Date.now() % 100000) {
     ui: [],
     sound,
   };
-  g.players = [...makeSquad(0, squadNames(rand)), ...makeSquad(1, squadNames(rand))];
+  g.formations = [s.formation ?? 0, Math.floor(rand() * 3)];
+  g.players = [...makeSquad(0, squadNames(rand), g.formations[0]), ...makeSquad(1, squadNames(rand), g.formations[1])];
   g.crowd = makeCrowd(s.home, s.away, rand);
   g.crowd.gasp = (a) => gasp(g.crowd, a);
   g.feed = (title, team, detail) => g.events.push({ title, team, detail, t: g.time });

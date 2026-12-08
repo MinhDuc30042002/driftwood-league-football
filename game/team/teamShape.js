@@ -20,8 +20,45 @@ export const FORMATION = [
   { num: 11, role: 'FW', u: 0.64, v: 0.87 },
 ];
 
-export function makeSquad(team, names) {
-  return FORMATION.map((f, i) => ({
+// Three shapes to pick from on the menu; every one keeps a 9 and a 10 for the kick-off.
+export const FORMATIONS = [
+  { name: '4-3-3', slots: FORMATION },
+  {
+    name: '4-4-2',
+    slots: [
+      { num: 1, role: 'GK', u: 0.02, v: 0.5 },
+      { num: 2, role: 'DF', u: 0.23, v: 0.12 },
+      { num: 4, role: 'DF', u: 0.19, v: 0.38 },
+      { num: 5, role: 'DF', u: 0.19, v: 0.62 },
+      { num: 3, role: 'DF', u: 0.23, v: 0.88 },
+      { num: 7, role: 'MF', u: 0.45, v: 0.12 },
+      { num: 8, role: 'MF', u: 0.4, v: 0.39 },
+      { num: 6, role: 'MF', u: 0.4, v: 0.61 },
+      { num: 11, role: 'MF', u: 0.45, v: 0.88 },
+      { num: 9, role: 'FW', u: 0.68, v: 0.42 },
+      { num: 10, role: 'FW', u: 0.66, v: 0.6 },
+    ],
+  },
+  {
+    name: '3-5-2',
+    slots: [
+      { num: 1, role: 'GK', u: 0.02, v: 0.5 },
+      { num: 4, role: 'DF', u: 0.2, v: 0.3 },
+      { num: 5, role: 'DF', u: 0.18, v: 0.5 },
+      { num: 6, role: 'DF', u: 0.2, v: 0.7 },
+      { num: 2, role: 'MF', u: 0.42, v: 0.08 },
+      { num: 8, role: 'MF', u: 0.38, v: 0.36 },
+      { num: 7, role: 'MF', u: 0.4, v: 0.64 },
+      { num: 3, role: 'MF', u: 0.42, v: 0.92 },
+      { num: 10, role: 'MF', u: 0.52, v: 0.5 },
+      { num: 9, role: 'FW', u: 0.68, v: 0.38 },
+      { num: 11, role: 'FW', u: 0.68, v: 0.62 },
+    ],
+  },
+];
+
+export function makeSquad(team, names, formation = 0) {
+  return (FORMATIONS[formation] ?? FORMATIONS[0]).slots.map((f, i) => ({
     team,
     num: f.num,
     role: f.role,

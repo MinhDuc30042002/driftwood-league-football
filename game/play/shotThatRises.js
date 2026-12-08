@@ -53,6 +53,7 @@ export function shoot(game, p, power, aimY) {
   const curl = (aimY - b.y) * 0.08 * (game.rand() - 0.3);
   strike(b, p, Math.cos(ang) * vh, Math.sin(ang) * vh, vz, curl, 'shot');
   const xg = expectedGoal(game, p);
+  game.shotPath = [{ x: b.x, y: b.y, z: b.z }];
   game.lastShot = { by: p, xg, speed: vh, power, rise: h, passes: game.move.team === p.team ? game.move.passes : 0, t: game.time };
   game.stats[p.team].shots++;
   game.stats[p.team].xg += xg;

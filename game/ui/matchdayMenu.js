@@ -9,6 +9,8 @@ import { PRESS_MODES } from '../play/pressingTrap.js';
 import { live, sel, newMatch } from '../match/matchState.js';
 import { setKickoff } from '../match/kickoffAndRestarts.js';
 import { idleShape } from '../match/matchStep.js';
+import { FORMATIONS } from '../team/teamShape.js';
+import { LEAGUE_COUNTS } from './scoreboard.js';
 
 const FONT = '"Trebuchet MS", "Segoe UI", Arial, sans-serif';
 
@@ -29,7 +31,7 @@ function card(ctx, x, y, w, h, a = 0.9) {
   ctx.stroke();
 }
 
-export const MENU_ROWS = ['home', 'away', 'ground', 'length', 'press'];
+export const MENU_ROWS = ['home', 'away', 'ground', 'length', 'press', 'formation'];
 
 // Matchday: two club cards with their kits on a player, then the ground, length and press rows.
 export function drawMenu(ctx, game, sel) {
@@ -37,7 +39,7 @@ export function drawMenu(ctx, game, sel) {
   ctx.fillStyle = 'rgba(4,8,20,0.55)';
   ctx.fillRect(0, 0, 1280, 800);
   text(ctx, 'DRIFTWOOD LEAGUE FOOTBALL', 640, 62, 46, '#ffd34a', 'center', 900);
-  text(ctx, '6 CLUBS · 12 KITS · 3 GROUNDS · 3 WEATHERS · 11 v 11 · 90-MINUTE MATCHES', 640, 104, 19, '#cfe0ff', 'center', 800);
+  text(ctx, LEAGUE_COUNTS, 640, 104, 17, '#cfe0ff', 'center', 800);
   const sides = [
     { key: 'home', club: sel.home, label: 'YOU (HOME)', x: 150 },
     { key: 'away', club: sel.away, label: 'OPPONENT (AWAY)', x: 700 },
@@ -68,27 +70,28 @@ export function drawMenu(ctx, game, sel) {
     { key: 'ground', label: 'GROUND', value: `${GROUNDS[sel.ground].name.toUpperCase()} — ${GROUNDS[sel.ground].weather}` },
     { key: 'length', label: 'MATCH', value: `${LENGTHS[sel.length].name} REAL TIME = 90 MINUTES` },
     { key: 'press', label: 'YOUR PRESS', value: `${PRESS_MODES[sel.press].name} — ${PRESS_MODES[sel.press].note}` },
+    { key: 'formation', label: 'FORMATION', value: `${FORMATIONS[sel.formation].name} — ${['three up top, wide wingers', 'two banks of four, two strikers', 'three centre-backs, wing-backs'][sel.formation]}` },
   ];
   rows.forEach((r, i) => {
-    const y = 458 + i * 62;
+    const y = 446 + i * 54;
     const on = sel.row === i + 2;
-    card(ctx, 150, y, 980, 50, on ? 0.95 : 0.8);
+    card(ctx, 150, y, 980, 46, on ? 0.95 : 0.8);
     if (on) {
       ctx.strokeStyle = '#ffd34a';
       ctx.lineWidth = 3;
-      roundRect(ctx, 150, y, 980, 50, 16);
+      roundRect(ctx, 150, y, 980, 46, 16);
       ctx.stroke();
     }
-    text(ctx, r.label, 180, y + 25, 20, '#9fb3da');
-    text(ctx, r.value, 660, y + 25, 22, '#fff', 'center', 900);
-    arrows(ctx, ui, r.key, 380, 1100, y + 25);
+    text(ctx, r.label, 180, y + 23, 20, '#9fb3da');
+    text(ctx, r.value, 660, y + 23, 21, '#fff', 'center', 900);
+    arrows(ctx, ui, r.key, 380, 1100, y + 23);
   });
   ctx.fillStyle = '#ffd34a';
-  roundRect(ctx, 490, 660, 300, 58, 14);
+  roundRect(ctx, 490, 672, 300, 56, 14);
   ctx.fill();
-  text(ctx, 'KICK OFF  ⏎', 640, 690, 28, '#101522', 'center', 900);
-  ui.push({ key: 'go', x: 490, y: 660, w: 300, h: 58 });
-  text(ctx, '↑ ↓ choose · ← → change · ENTER or click to kick off · M mutes the stadium', 640, 748, 16, '#b9c6e4', 'center', 700);
+  text(ctx, 'KICK OFF  ⏎', 640, 701, 28, '#101522', 'center', 900);
+  ui.push({ key: 'go', x: 490, y: 672, w: 300, h: 56 });
+  text(ctx, '↑ ↓ choose · ← → change · ENTER or click to kick off · M mutes the stadium', 640, 756, 16, '#b9c6e4', 'center', 700);
   return ui;
 }
 
@@ -112,7 +115,7 @@ function menuKey(code) {
 
 function changeMenu(d) {
   const key = MENU_ROWS[sel.row];
-  const n = { home: CLUBS.length, away: CLUBS.length, ground: GROUNDS.length, length: 3, press: 3 }[key];
+  const n = { home: CLUBS.length, away: CLUBS.length, ground: GROUNDS.length, length: 3, press: 3, formation: FORMATIONS.length }[key];
   sel[key] = (sel[key] + d + n) % n;
   if (sel.home === sel.away) sel[key] = (sel[key] + d + n) % n;
   live.game.menuKits = pickKits(sel.home, sel.away);

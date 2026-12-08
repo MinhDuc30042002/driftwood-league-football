@@ -89,6 +89,7 @@ function step(g, dt) {
     b.trail.length = 0;
   } else {
     const line = stepBall(b, dt);
+    if (b.flight && b.flight.kind === 'shot' && g.shotPath && g.shotPath.length < 240) g.shotPath.push({ x: b.x, y: b.y, z: b.z });
     resolveSave(g);
     if (line) onLine(g, line);
     else claimBall(g);
