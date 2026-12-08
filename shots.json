@@ -1,6 +1,6 @@
 [
   {"name": "1-shot-rising-at-the-kiln-yard.jpg", "query": "?shot=shot&seed=3&silent"},
   {"name": "2-goal-at-gullhaven.jpg", "query": "?shot=goal&seed=7&silent"},
-  {"name": "3-full-time.jpg", "query": "?shot=fulltime&seed=7&silent"},
+  {"name": "3-full-time.jpg", "query": "?shot=fulltime&seed=2&silent"},
   {"name": "4-pick-your-club.jpg", "query": "?shot=menu&seed=2&silent"}
 ]

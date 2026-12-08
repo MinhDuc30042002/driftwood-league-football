@@ -46,45 +46,61 @@ function ratio(a, b) {
   return a + b > 0 ? a / (a + b) : 0.5;
 }
 
+// The four numbers the full-time card shows large, one for each part of the game: the passing
+// move, the shooting, the press and the legs. The card is read across a room (or as a thumbnail),
+// so these get big type and a club-coloured bar; the other four sit in one small line under them.
+const HEADLINE = [
+  ['LONGEST MOVE', 'LONGEST PASSING MOVE', (v) => v.replace(' passes', '')],
+  ['EXPECTED GOALS', 'EXPECTED GOALS (xG)', (v) => v],
+  ['PRESSES WON', 'PRESSES WON', (v) => v],
+  ['LEGS LEFT', 'LEGS LEFT · STAMINA', (v) => v],
+];
+
 // Full time: the final score, who scored when, and the match in numbers.
 export function drawFullTime(ctx, game) {
   const ui = [];
-  ctx.fillStyle = 'rgba(4,8,20,0.5)';
+  ctx.fillStyle = 'rgba(4,8,20,0.58)';
   ctx.fillRect(0, 0, 1280, 800);
-  card(ctx, 170, 54, 940, 692, 0.93);
+  card(ctx, 60, 26, 1160, 748, 0.95);
   const [h, a] = game.teams;
-  text(ctx, 'FULL TIME', 640, 98, 40, '#ffd34a', 'center', 900);
-  text(ctx, `${game.ground.name.toUpperCase()} · ${game.ground.weather} · DRIFTWOOD LEAGUE`, 640, 134, 16, '#9fb3da', 'center', 700);
-  drawCrest(ctx, h.club, 300, 210, 86);
-  drawCrest(ctx, a.club, 980, 210, 86);
-  ctx.font = `900 18px ${FONT}`;
-  text(ctx, CLUBS[h.club].name.toUpperCase(), 300, 272, 18, '#fff', 'center', 900);
-  text(ctx, CLUBS[a.club].name.toUpperCase(), 980, 272, 18, '#fff', 'center', 900);
+  const awayShirt = game.kits[1].shirt;
+  text(ctx, 'FULL TIME', 640, 88, 74, '#ffd34a', 'center', 900);
+  drawCrest(ctx, h.club, 250, 214, 140);
+  drawCrest(ctx, a.club, 1030, 214, 140);
+  text(ctx, CLUBS[h.club].name.toUpperCase(), 250, 312, 26, '#fff', 'center', 900);
+  text(ctx, CLUBS[a.club].name.toUpperCase(), 1030, 312, 26, '#fff', 'center', 900);
   ctx.fillStyle = '#f4f1e8';
-  roundRect(ctx, 560, 172, 160, 74, 12);
+  roundRect(ctx, 468, 146, 344, 140, 18);
   ctx.fill();
-  text(ctx, `${h.score} – ${a.score}`, 640, 210, 52, '#0b1430', 'center', 900);
+  text(ctx, `${h.score} – ${a.score}`, 640, 220, 116, '#0b1430', 'center', 900);
+  // Scorers under the score, home on the left of centre and away on the right, three a side.
   [0, 1].forEach((t) => {
-    const goals = game.goals.filter((g) => g.team === t).slice(0, 4);
-    goals.forEach((g, i) => text(ctx, `${g.scorer} ${g.minute}' ⚽`.replace(/^(.*) ⚽$/, t ? '⚽ $1' : '$1 ⚽'), t ? 744 : 536, 176 + i * 22, 16, '#dfe6f5', t ? 'left' : 'right', 700));
+    const goals = game.goals.filter((g) => g.team === t).slice(0, 3);
+    goals.forEach((g, i) => text(ctx, `${g.scorer} ${g.minute}'`, t ? 656 : 624, 310 + i * 22, 17, '#dfe6f5', t ? 'left' : 'right', 700));
   });
-  const rows = matchNumbers(game);
-  rows.forEach(([label, l, r, share], i) => {
-    const y = 312 + i * 45;
-    text(ctx, label, 640, y, 16, '#9fb3da', 'center', 800);
-    text(ctx, l, 300, y + 4, 22, '#fff', 'left', 900);
-    text(ctx, r, 980, y + 4, 22, '#fff', 'right', 900);
-    const bx = 440;
-    const bw = 400;
+  const all = matchNumbers(game);
+  HEADLINE.forEach(([key, label, short], i) => {
+    const [, l, r, share] = all.find((row) => row[0] === key);
+    const y = 404 + i * 76;
+    text(ctx, label, 640, y, 26, '#9fb3da', 'center', 900);
+    text(ctx, short(l), 120, y + 12, 54, '#fff', 'left', 900);
+    text(ctx, short(r), 1160, y + 12, 54, '#fff', 'right', 900);
+    const bx = 380;
+    const bw = 520;
     ctx.fillStyle = CLUBS[h.club].shirt;
-    ctx.fillRect(bx, y + 14, bw * share, 9);
-    ctx.fillStyle = game.kits[1].shirt;
-    ctx.fillRect(bx + bw * share, y + 14, bw * (1 - share), 9);
+    ctx.fillRect(bx, y + 22, bw * share, 16);
+    ctx.fillStyle = awayShirt;
+    ctx.fillRect(bx + bw * share, y + 22, bw * (1 - share), 16);
+    // A dark notch where the two shares meet, so a white away kit never reads as an empty bar.
+    ctx.fillStyle = '#09101f';
+    ctx.fillRect(bx + bw * share - 2, y + 18, 4, 24);
   });
+  const rest = all.filter((row) => !HEADLINE.some(([key]) => key === row[0]));
+  text(ctx, rest.map(([label, l, r]) => `${label} ${l} – ${r}`).join('   ·   '), 640, 700, 17, '#b9c6e4', 'center', 700);
   const motm = playerOfTheMatch(game);
-  if (motm) text(ctx, `PLAYER OF THE MATCH  ${motm.num} ${motm.name.toUpperCase()} (${CLUBS[game.teams[motm.team].club].short})`, 640, 690, 19, '#ffd34a', 'center', 900);
-  text(ctx, 'ENTER rematch · M new fixture · click anywhere to continue', 640, 722, 16, '#b9c6e4', 'center', 700);
-  ui.push({ key: 'rematch', x: 170, y: 54, w: 940, h: 692 });
+  if (motm) text(ctx, `PLAYER OF THE MATCH  ${motm.num} ${motm.name.toUpperCase()} (${CLUBS[game.teams[motm.team].club].short})`, 640, 732, 24, '#ffd34a', 'center', 900);
+  text(ctx, `${game.ground.name.toUpperCase()} · ${game.ground.weather} · ENTER rematch · M new fixture`, 640, 760, 15, '#8ea0c8', 'center', 700);
+  ui.push({ key: 'rematch', x: 60, y: 26, w: 1160, h: 748 });
   return ui;
 }
 

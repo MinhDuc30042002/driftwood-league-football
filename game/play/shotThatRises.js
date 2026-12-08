@@ -57,6 +57,9 @@ export function shoot(game, p, power, aimY) {
   game.lastShot = { by: p, xg, speed: vh, power, rise: h, passes: game.move.team === p.team ? game.move.passes : 0, t: game.time };
   game.stats[p.team].shots++;
   game.stats[p.team].xg += xg;
+  // The ticker names the strike as it leaves the boot, and the move that made it.
+  const built = game.lastShot.passes;
+  game.feed(built > 1 ? `SHOT AFTER A ${built}-PASS MOVE` : 'SHOT', p.team, `${p.short} from ${Math.round(d)} m · xG ${xg.toFixed(2)}`);
   if (Math.abs(y - PITCH.W / 2) < PITCH.goalHalf && h < PITCH.barZ) game.stats[p.team].onTarget++;
   p.kickAnim = 0.35;
   game.sound?.kick(0.9);
