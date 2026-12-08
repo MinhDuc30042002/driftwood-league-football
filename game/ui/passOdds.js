@@ -86,3 +86,18 @@ export function drawTrapTag(ctx, game, carrier, n) {
   ctx.fill();
   text(ctx, label, f.x, f.y - 20, 14, '#fff', 'center', 900);
 }
+
+// A shot in the air carries its numbers: pace, and how high it is now, rising or dipping.
+export function drawShotInFlight(ctx, game) {
+  const b = game.ball;
+  const shot = game.lastShot;
+  if (!b.flight || b.flight.kind !== 'shot' || !shot) return;
+  const f = project(game.cam, b.x, b.y, b.z + 1.1);
+  const label = `${b.vz > 0 ? 'RISING' : 'DIPPING'} ${b.z.toFixed(1)} m · ${Math.round(Math.hypot(b.vx, b.vy) * 3.6)} km/h · xG ${shot.xg.toFixed(2)}`;
+  ctx.font = `900 17px ${FONT}`;
+  const w = ctx.measureText(label).width + 18;
+  ctx.fillStyle = 'rgba(10,16,34,0.88)';
+  roundRect(ctx, f.x - w / 2, f.y - 30, w, 26, 6);
+  ctx.fill();
+  text(ctx, label, f.x, f.y - 17, 17, '#ffd34a', 'center', 900);
+}

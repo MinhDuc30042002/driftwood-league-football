@@ -12,7 +12,7 @@ import { expectedGoal } from '../play/shotThatRises.js';
 import { drawScoreboard, drawFeed, drawGoalBanner, drawTicker } from '../ui/scoreboard.js';
 import { drawMoveMeter, drawPlayerCard } from '../ui/moveMeter.js';
 import { drawRadar } from '../ui/radarMinimap.js';
-import { drawLanes, drawShotMeter, drawControlTag, drawTrapTag } from '../ui/passOdds.js';
+import { drawLanes, drawShotMeter, drawControlTag, drawTrapTag, drawShotInFlight } from '../ui/passOdds.js';
 import { drawControls } from '../ui/controlsStrip.js';
 import { drawShotReplay } from '../ui/shotTelestrator.js';
 import { drawMenu } from '../ui/matchdayMenu.js';
@@ -54,6 +54,7 @@ function paint(g) {
     return;
   }
   if (g.mode === 'goal') drawShotReplay(ctx, g);
+  if (g.mode === 'play') drawShotInFlight(ctx, g);
   const h = g.human;
   if (g.humanHasBall && g.mode === 'play') drawLanes(ctx, g, h, g.lanes, g.pick);
   if (h && g.mode !== 'goal') drawControlTag(ctx, g, h);

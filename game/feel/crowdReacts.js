@@ -6,7 +6,7 @@ import { CLUBS } from '../look/clubsAndKits.js';
 
 const ROWS = 12;
 
-const PER_ROW = 120;
+const PER_ROW = 200;
 
 export function makeCrowd(home, away, rand) {
   const people = [];
@@ -14,9 +14,9 @@ export function makeCrowd(home, away, rand) {
   const awayFans = CLUBS[away].fans;
   for (let r = 0; r < ROWS; r++) {
     for (let i = 0; i < PER_ROW; i++) {
-      const x = -14 + (i + (r % 2) * 0.5) * (133 / PER_ROW);
+      const x = -60 + (i + (r % 2) * 0.5) * (225 / PER_ROW);
       // The away end sits in the right third of the stand.
-      const awayEnd = x > 78;
+      const awayEnd = x > 80 && x < 128;
       const pal = awayEnd ? awayFans : homeFans;
       const neutral = rand() < 0.18;
       people.push({
@@ -68,10 +68,10 @@ export function drawStand(ctx, cam, crowd, ground, game) {
   const y0 = PITCH.W + 5;
   const depth = 22;
   const rise = 14;
-  const a = project(cam, -16, y0, 0);
-  const b = project(cam, 121, y0, 0);
-  const c = project(cam, 121, y0 + depth, rise);
-  const d = project(cam, -16, y0 + depth, rise);
+  const a = project(cam, -62, y0, 0);
+  const b = project(cam, 167, y0, 0);
+  const c = project(cam, 167, y0 + depth, rise);
+  const d = project(cam, -62, y0 + depth, rise);
   ctx.fillStyle = ground.stand;
   ctx.beginPath();
   ctx.moveTo(a.x, a.y);
@@ -81,10 +81,10 @@ export function drawStand(ctx, cam, crowd, ground, game) {
   ctx.closePath();
   ctx.fill();
   // Roof
-  const r1 = project(cam, -16, y0 + depth, rise + 7);
-  const r2 = project(cam, 121, y0 + depth, rise + 7);
-  const r3 = project(cam, 121, y0 + 4, rise + 6);
-  const r4 = project(cam, -16, y0 + 4, rise + 6);
+  const r1 = project(cam, -62, y0 + depth, rise + 7);
+  const r2 = project(cam, 167, y0 + depth, rise + 7);
+  const r3 = project(cam, 167, y0 + 4, rise + 6);
+  const r4 = project(cam, -62, y0 + 4, rise + 6);
   ctx.fillStyle = ground.roof;
   ctx.beginPath();
   ctx.moveTo(r1.x, r1.y);
