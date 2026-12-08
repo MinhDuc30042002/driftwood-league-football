@@ -1,12 +1,9 @@
-// The team's shape: a 4-3-3 that slides with the ball, pushes up and spreads out with it,
-// drops and narrows without it, and sends its forwards in behind when a midfielder looks up.
-// Also the AI on the ball: shoot, pass into the best lane, or carry it into space.
+// The team's shape: a 4-3-3 that slides with the ball, pushes up and spreads out with it, drops and
+// narrows without it, and sends its forwards in behind the last defender. Also how a man runs.
 
-import { PITCH } from './broadcastCamera.js';
-import { passOptions, playPass, nearestOpponent } from './passingLanes.js';
-import { aiWantsShot, shoot, aimSpot } from './shotThatRises.js';
-import { topSpeed, turnRate } from './staminaDrain.js';
-import { PRESS_MODES } from './pressingTrap.js';
+import { PITCH } from '../look/broadcastCamera.js';
+import { PRESS_MODES } from '../play/pressingTrap.js';
+import { topSpeed, turnRate } from '../play/staminaDrain.js';
 
 // u: 0 own goal line .. 1 opponent's; v: 0 near touchline .. 1 far touchline.
 export const FORMATION = [
@@ -107,67 +104,6 @@ export function steer(p, ang, want, dt) {
   p.x = Math.max(-2, Math.min(PITCH.L + 2, p.x + p.vx * dt));
   p.y = Math.max(-2, Math.min(PITCH.W + 2, p.y + p.vy * dt));
   p.run += p.speed * dt * 1.7;
-}
-
-// The AI on the ball: look up every few tenths of a second.
-export function aiOnBall(game, p, dt) {
-  p.think -= dt;
-  const team = game.teams[p.team];
-  const gx = team.dir > 0 ? PITCH.L : 0;
-  if (p.think > 0) {
-    carry(game, p, gx, dt);
-    return;
-  }
-  p.think = 0.28 + game.rand() * 0.3;
-  if (p.hold > 0) {
-    carry(game, p, gx, dt);
-    return;
-  }
-  const power = aiWantsShot(game, p);
-  if (game.dbg) game.dbg[p.team].push(Math.round(Math.hypot(gx - p.x, PITCH.W / 2 - p.y)));
-  if (power) {
-    shoot(game, p, power, aimSpot(game, p, null));
-    return;
-  }
-  const press = nearestOpponent(game, p);
-  const opts = passOptions(game, p);
-  const best = opts[0];
-  p.carried = (p.carried ?? 0) + 0.4;
-  const toGoal = Math.hypot(gx - p.x, PITCH.W / 2 - p.y);
-  const drive = toGoal < 40 ? 0.7 : 0;
-  const carryValue = (press > 5 ? 1.05 : press > 2.6 ? 0.7 : 0.25) + drive - Math.min(0.6, p.carried * 0.12);
-  const safe = opts.find((o) => o.risk < 0.4);
-  const pick = press < 2.2 ? best : safe;
-  if (pick && (pick.score > carryValue || (press < 2 && pick.risk < 0.6))) {
-    const kind = pick.m.runningBehind && pick.d < 34 ? 'through' : pick.kind;
-    game.ball.flight = null;
-    playPass(game, p, pick.spot, kind);
-    game.ball.flight.receiver = pick.m;
-    return;
-  }
-  carry(game, p, gx, dt);
-}
-
-// Carry the ball toward goal, leaning away from the nearest challenger.
-function carry(game, p, gx, dt) {
-  let ax = gx - p.x;
-  let ay = PITCH.W / 2 - p.y;
-  const l = Math.hypot(ax, ay) || 1;
-  ax /= l;
-  ay /= l;
-  for (const o of game.players) {
-    if (o.team === p.team) continue;
-    const dx = p.x - o.x;
-    const dy = p.y - o.y;
-    const d = Math.hypot(dx, dy);
-    if (d < 6 && d > 0.01) {
-      ax += (dx / d) * (6 - d) * 0.22;
-      ay += (dy / d) * (6 - d) * 0.32;
-    }
-  }
-  const sprint = nearestOpponent(game, p) > 3 && p.stamina > 0.35;
-  steer(p, Math.atan2(ay, ax), topSpeed(p, sprint) * 0.86, dt);
-  p.sprinting = sprint;
 }
 
 // Keeper: on the line between ball and goal centre, coming off it as the ball gets close.

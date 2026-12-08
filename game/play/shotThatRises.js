@@ -2,8 +2,8 @@
 // a tap is a low drive, a full bar climbs for the top corner, and past the red line it sails over.
 // A built MOVE (passingLanes) tightens the spray and leaves the keeper a step late.
 
-import { strike } from './ballPhysics.js';
-import { PITCH } from './broadcastCamera.js';
+import { strike } from '../feel/ballPhysics.js';
+import { PITCH } from '../look/broadcastCamera.js';
 import { tiredError } from './staminaDrain.js';
 import { moveBonus, nearestOpponent } from './passingLanes.js';
 

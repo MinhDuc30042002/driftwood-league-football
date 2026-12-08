@@ -2,7 +2,7 @@
 // point of it before the ball does. Passes are led into the receiver's run, travel along the grass
 // or over a defender, and a chain of completed passes builds a MOVE that sharpens the shot at its end.
 
-import { strike } from './ballPhysics.js';
+import { strike } from '../feel/ballPhysics.js';
 import { tiredError } from './staminaDrain.js';
 
 const ROLL = 3.3; // effective deceleration of a ground pass, m/s²

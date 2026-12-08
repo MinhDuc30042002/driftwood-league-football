@@ -2,8 +2,8 @@
 // player run by the game's own AI, and stops on the moment asked for: a home attack being built,
 // a home goal going in, the final whistle. The menu shot opens the matchday screen.
 
-import { passOptions, pickInDirection } from './passingLanes.js';
-import { setLens } from './broadcastCamera.js';
+import { passOptions, pickInDirection } from './play/passingLanes.js';
+import { setLens } from './look/broadcastCamera.js';
 
 const FIXTURES = {
   live: { home: 0, away: 1, ground: 0, length: 0, press: 1 },
@@ -20,10 +20,11 @@ const WANT = {
   live: (g) => {
     const o = g.ball.owner;
     if (g.mode !== 'play' || !o || o.team !== 0 || o.role === 'GK') return false;
-    if (g.clock.sec < 30 * 60 || g.move.passes < 2) return false;
+    if (g.clock.sec < 30 * 60 || g.move.passes < 3) return false;
+    if (o.y < 16 || o.y > 46) return false;
     const u = attackU(g, o);
-    if (u < 0.56 || u > 0.78) return false;
-    return passOptions(g, o).filter((l) => l.risk < 0.5).length >= 3;
+    if (u < 0.56 || u > 0.8) return false;
+    return passOptions(g, o).filter((l) => l.risk < 0.35).length >= 3;
   },
   goal: (g) => g.mode === 'goal' && g.lastGoal.how.includes('PASS MOVE') && g.modeT > 0.5,
   anyGoal: (g) => g.mode === 'goal' && !g.lastGoal.how.includes('OWN') && g.modeT > 0.5,

@@ -1,7 +1,7 @@
 // The ball in three dimensions: it rolls, bounces, curls, rises and dips, rattles the woodwork,
 // and tells the match when it crosses a line (goal, goal kick, corner or throw-in).
 
-import { PITCH } from './broadcastCamera.js';
+import { PITCH } from '../look/broadcastCamera.js';
 
 const G = 9.81;
 const ROLL_DECEL = 2.8; // m/s² on the grass
