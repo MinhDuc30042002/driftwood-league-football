@@ -21,6 +21,9 @@ const PAINT_GAP_MS = 30;
 let last = performance.now();
 let acc = 0;
 let lastPaint = 0;
+
+// Fixed 60 Hz steps keep passes, shots and stamina the same on any screen; a slow frame catches up
+// at most a tenth of a second, so a stalled tab never fast-forwards through the match.
 function frame(now) {
   acc += Math.min(0.1, (now - last) / 1000);
   last = now;
@@ -45,6 +48,8 @@ function fit() {
 addEventListener('resize', fit);
 fit();
 
+// ?shot=live|goal|fulltime|menu stages a screenshot from a real autopilot match (photoMode.js);
+// otherwise the matchday menu opens. window.__game lets a playtest read the match.
 window.__game = () => live.game;
 const shot = query.get('shot');
 if (shot) {
